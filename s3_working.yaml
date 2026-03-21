@@ -1,7 +1,18 @@
-AWSTemplateFormatVersion: 2019-09-09
-Resorces:
+# ============================================================
+# Template Name: S3 Static Website with Public Access Policy
+# Author: Charles E. Dillon Jr.
+# Course: CIS (Cybersecurity Concentration) - ECPI University
+# Description: Deploys an S3 bucket configured for static website hosting
+#              with a public read bucket policy.
+#
+# Revision: 1.0
+# Date: 2026-03-21
+# ============================================================
+AWSTemplateFormatVersion: '2010-09-09'
+
+Resources:
   S3Bucket:
-    Type: 'AWS:S3:Bucket'
+    Type: AWS::S3::Bucket
     Properties:
       PublicAccessBlockConfiguration:
         BlockPublicAcls: false
@@ -13,34 +24,28 @@ Resorces:
         ErrorDocument: error.html
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
-BucketPolicy:
-    #Type: 'AWS::S3::BucketPolicy'
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
     Properties:
+      Bucket: !Ref S3Bucket
       PolicyDocument:
         Id: MyPolicy
-        Version: 2012-10-17
+        Version: '2012-10-17'
         Statement:
           - Sid: PublicReadForGetBucketObjects
             Effect: Allow
             Principal: '*'
-            Action: 's3:GetObject'
-            Resource: !Join 
-              - ''
-              - - 'arn:aws:s3:::'
-                - !Ref S3Bucket
-                - /*
-      Bucket: !Ref S3Bucket
+            Action:
+              - 's3:GetObject'
+            Resource:
+              - !Sub '${S3Bucket.Arn}/*'
+
 Outputs:
   WebsiteURL:
-    Value: !GetAtt 
-      - S3Bucket
-      - WebsiteURL
+    Value: !GetAtt S3Bucket.WebsiteURL
     Description: URL for website hosted on S3
+
   S3BucketSecureURL:
-    Value: !Join 
-      - ''
-      - - 'https://'
-        - !GetAtt 
-          - S3Bucket
-          - DomainName
+    Value: !Sub 'https://${S3Bucket.DomainName}'
     Description: Name of S3 bucket to hold website content
